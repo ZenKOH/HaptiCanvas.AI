@@ -39,6 +39,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">Skip to the tactile workspace</a>
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark"><span /><span /><span /></div>
@@ -50,31 +51,32 @@ export default function App() {
         </div>
       </header>
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero-row">
           <div>
             <span className="eyebrow">Universal haptic material playground</span>
             <h1>Turn a description into a surface you can explore.</h1>
             <p>HaptiCanvas translates material properties into the richest tactile response your current hardware can support, with honest audio-visual fallback when no physical actuator is available.</p>
           </div>
-          <div className="ai-composer">
+          <form className="ai-composer" aria-label="AI material composer" onSubmit={(event) => { event.preventDefault(); generate() }}>
             <label htmlFor="surface-prompt"><Sparkles size={16} /> AI material composer</label>
             <div>
-              <input id="surface-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') generate() }} />
-              <button type="button" onClick={generate}>Generate</button>
+              <input id="surface-prompt" aria-describedby="surface-prompt-help" value={prompt} onChange={(event) => setPrompt(event.target.value)} />
+              <button type="submit">Generate</button>
             </div>
-            <small>Local semantic synthesis · no API key required · {generatedCount} generated this session</small>
-          </div>
+            <small id="surface-prompt-help">Rule-based local semantic synthesis · no API key required · {generatedCount} generated this session</small>
+          </form>
         </section>
 
         <section className="workspace-grid">
           <MaterialLibrary materials={materials} selectedId={material.id} onSelect={setMaterial} />
-          <SurfaceCanvas material={material} intensity={intensity} audioEnabled={audioEnabled} hardwareEnabled={hardwareEnabled} />
+          <SurfaceCanvas material={material} intensity={intensity} audioEnabled={audioEnabled} hardwareEnabled={hardwareEnabled && capabilities.level > 0} />
           <ControlPanel
             material={material}
             intensity={intensity}
             audioEnabled={audioEnabled}
             hardwareEnabled={hardwareEnabled}
+            hardwareAvailable={capabilities.level > 0}
             onMaterialChange={(next) => {
               setMaterial(next)
               setMaterials((current) => current.map((item) => item.id === next.id ? next : item))

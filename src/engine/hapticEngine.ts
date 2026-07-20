@@ -85,3 +85,4 @@ export function materialCssBackground(material: HapticMaterial): string {
       return `linear-gradient(135deg, ${primary}, ${secondary})`
   }
 }
+

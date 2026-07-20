@@ -37,4 +37,11 @@ export class TextureAudioEngine {
     oscillator.start()
     oscillator.stop(context.currentTime + 0.04)
   }
+
+  dispose(): void {
+    if (this.context) {
+      void this.context.close().catch(() => undefined)
+      this.context = null
+    }
+  }
 }

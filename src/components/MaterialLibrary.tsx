@@ -13,17 +13,19 @@ export function MaterialLibrary({ materials, selectedId, onSelect }: Props) {
         <span className="eyebrow">Surface library</span>
         <span>{materials.length} materials</span>
       </div>
-      <div className="material-list">
+      <div className="material-list" aria-label="Available tactile materials">
         {materials.map((material) => (
           <button
             type="button"
             key={material.id}
             className={`material-card ${selectedId === material.id ? 'active' : ''}`}
             onClick={() => onSelect(material)}
+            aria-pressed={selectedId === material.id}
           >
             <span
               className="material-swatch"
               style={{ background: `linear-gradient(135deg, ${material.visual.primary}, ${material.visual.secondary})` }}
+              aria-hidden="true"
             />
             <span>
               <strong>{material.name}</strong>

@@ -13,3 +13,4 @@ describe('generateMaterialFromPrompt', () => {
     expect(material.source).toBe('generated')
   })
 })
+

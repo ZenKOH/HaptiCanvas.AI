@@ -1,94 +1,92 @@
 # HaptiCanvas AI
 
-**Describe it. Touch it. Tune it.**
+HaptiCanvas AI is an experimental, browser-based tactile-material playground. It converts a preset or text description into a device-independent material model, then renders the richest response the current browser and connected hardware expose.
 
-HaptiCanvas AI is an experimental haptic-material playground. Move a mouse, finger, stylus or compatible haptic controller across a digital surface and HaptiCanvas translates the material into the richest feedback the browser and connected hardware can support.
+The prototype is deliberately honest about its output:
 
-The project is deliberately honest about hardware. A standard mouse cannot be made to vibrate through software alone, so unsupported devices receive synchronized audio and visual texture cues rather than fake claims of physical haptics.
+- **Audio and visual simulation** works in supported modern browsers.
+- **Physical vibration** is attempted only when the browser exposes the Vibration API or a compatible gamepad actuator.
+- A standard mouse or trackpad cannot be made to vibrate through browser software alone.
+- The local “AI material composer” in v0.1 is a deterministic, rule-based semantic generator. It is not a hosted machine-learning model and sends no prompt data to a server.
 
-## V0.1 features
+## Run locally
 
-- Eight tactile material presets.
-- Real-time surface rendering based on pointer speed, direction, pressure and position.
-- Browser vibration output when the Vibration API is available.
-- Gamepad haptics when a compatible actuator is exposed.
-- Audio-visual cross-modal fallback on standard laptops and mice.
-- Local prompt-to-material generation with no API key required.
-- Editable roughness, grain, hardness, friction, regularity and directionality.
-- Responsive desktop and touchscreen interface.
-- Deterministic material schema designed for future native and dedicated-hardware adapters.
-
-## Run on a MacBook
-
-Requirements: Node.js 20 or newer.
+Requirements: Node.js 22 and npm.
 
 ```bash
-git clone https://github.com/ZenKOH/HaptiCanvas.AI.git
-cd HaptiCanvas.AI
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local address shown by Vite, normally `http://localhost:5173`.
-
-For a production build:
+Open the local URL printed by Vite. A production build can be checked with:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## What you will feel
+## Use the prototype
 
-### Standard mouse or trackpad
+1. Choose a material from the surface library or enter a description in the material composer.
+2. Move a mouse, finger or stylus across the surface.
+3. Adjust material properties and master intensity.
+4. Use the device-status panel to see what the browser exposes.
 
-Audio-visual perceptual texture only, unless the browser exposes a separate compatible actuator.
+### Keyboard operation
 
-### Touch device with browser vibration support
+Focus the tactile surface with `Tab`, then use:
 
-The app can trigger movement-dependent vibration pulses. Browser and operating-system support varies.
+- Arrow keys to move across the material.
+- `Shift` + an arrow key for a larger step.
+- `Home` to return to the centre.
+- `Enter` or `Space` to sample the current position.
 
-### Compatible haptic game controller
+All sliders and output toggles use native keyboard-operable controls. The interface provides visible focus, text descriptions of material properties and reduced motion when requested by the operating system.
 
-HaptiCanvas attempts to use the browser-exposed haptic actuator for richer intensity control.
+## Capability contract
 
-## Architecture
+The device indicator reports browser-observable capability, not a guarantee that the user felt an effect.
 
-The app uses a device-independent `HapticMaterial` model:
+| Reported level | Meaning | What it does not prove |
+| --- | --- | --- |
+| Level 0 | No browser-accessible physical output detected | The computer has no haptic hardware |
+| Level 1 | `navigator.vibrate` is exposed | The browser, operating system or device will deliver every request |
+| Level 2 | A connected gamepad exposes a programmable actuator | The actuator will accept every effect or remain connected |
 
-```text
-Material semantics
-      +
-movement / direction / pressure
-      ↓
-local deterministic haptic renderer
-      ↓
-device capability adapter
-      ↓
-actual output supported by the hardware
-```
+If a programmable gamepad rejects an effect, HaptiCanvas attempts the Vibration API when available. Adapter errors are contained and never stop the visual/audio renderer.
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Browser behaviour varies. In general, desktop browsers provide audio/visual output and may expose compatible gamepad actuators; mobile Chromium browsers may expose vibration; Safari platforms commonly provide audio/visual fallback only. Treat the in-app status and a physical-device test as authoritative for the current session.
 
-## Development
+## Validation
 
 ```bash
-npm run test
+npm test
+npm run test:coverage
 npm run build
 ```
 
-## Roadmap
+Automated tests cover:
 
-- Native macOS Force Touch companion.
-- Dedicated haptic-mouse adapter after vendor API validation.
-- iOS Core Haptics and Android advanced haptics clients.
-- Hosted multimodal AI material generation.
-- Image-to-surface authoring.
-- Personal perceptual calibration.
-- Shareable haptic material files and SDK.
+- deterministic prompt-to-material generation;
+- bounded haptic signal generation;
+- capability detection and defensive Gamepad API handling;
+- successful, rejected and fallback hardware-output paths;
+- keyboard exploration and accessible material readouts;
+- the primary material-generation workflow.
 
-## Status
+The CI workflow installs from the committed lockfile, enforces coverage thresholds and produces a production build. See [docs/TESTING.md](docs/TESTING.md) for the manual browser, accessibility and hardware matrix required before the first release.
 
-V0.1 is an experimental interaction prototype, not a medical device and not a claim of physically accurate remote touch.
+## Prototype boundaries
 
-© ZenSightful Bytes & Zen KOH. All rights reserved.
+- No force-feedback, surface-haptic or specialist rehabilitation hardware integration.
+- No hardware calibration or claim of perceptual equivalence between output devices.
+- No background operation; browser autoplay and device policies still apply.
+- No persistence, user accounts, telemetry or remote model calls.
+- The project is an interaction prototype, not a medical device or clinical assessment tool.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the adapter design and extension points.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Zen KOH.
+

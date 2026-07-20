@@ -5,6 +5,7 @@ interface Props {
   intensity: number
   audioEnabled: boolean
   hardwareEnabled: boolean
+  hardwareAvailable: boolean
   onMaterialChange: (material: HapticMaterial) => void
   onIntensityChange: (value: number) => void
   onAudioChange: (value: boolean) => void
@@ -25,6 +26,7 @@ export function ControlPanel({
   intensity,
   audioEnabled,
   hardwareEnabled,
+  hardwareAvailable,
   onMaterialChange,
   onIntensityChange,
   onAudioChange,
@@ -43,7 +45,7 @@ export function ControlPanel({
           if (typeof value !== 'number') return null
           return (
             <label className="slider-row" key={String(key)}>
-              <span><strong>{label}</strong><output>{Math.round(value * 100)}</output></span>
+              <span><strong>{label}</strong><output>{Math.round(value * 100)}%</output></span>
               <input
                 type="range"
                 min="0"
@@ -60,14 +62,16 @@ export function ControlPanel({
       <div className="control-divider" />
 
       <label className="slider-row">
-        <span><strong>Master intensity</strong><output>{Math.round(intensity * 100)}</output></span>
+        <span><strong>Master intensity</strong><output>{Math.round(intensity * 100)}%</output></span>
         <input type="range" min="0" max="1" step="0.01" value={intensity} onChange={(event) => onIntensityChange(Number(event.target.value))} />
       </label>
 
-      <div className="toggle-grid">
-        <label><input type="checkbox" checked={hardwareEnabled} onChange={(event) => onHardwareChange(event.target.checked)} /><span>Hardware haptics</span></label>
+      <fieldset className="toggle-grid">
+        <legend className="sr-only">Output options</legend>
+        <label className={!hardwareAvailable ? 'control-unavailable' : undefined}><input type="checkbox" checked={hardwareAvailable && hardwareEnabled} disabled={!hardwareAvailable} aria-describedby="hardware-control-help" onChange={(event) => onHardwareChange(event.target.checked)} /><span>Hardware haptics</span></label>
         <label><input type="checkbox" checked={audioEnabled} onChange={(event) => onAudioChange(event.target.checked)} /><span>Texture audio</span></label>
-      </div>
+        <small id="hardware-control-help">{hardwareAvailable ? 'Browser-accessible hardware output is available but delivery still depends on device settings.' : 'Disabled because no browser-accessible actuator or vibration API was detected.'}</small>
+      </fieldset>
 
       <div className="truth-note">
         <strong>Hardware truth</strong>

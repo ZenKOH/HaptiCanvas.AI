@@ -85,3 +85,4 @@ export function generateMaterialFromPrompt(prompt: string): HapticMaterial {
 
   return material
 }
+

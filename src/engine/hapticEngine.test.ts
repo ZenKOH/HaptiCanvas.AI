@@ -29,3 +29,4 @@ describe('sampleMaterial', () => {
     expect(high.amplitude).toBeGreaterThanOrEqual(low.amplitude)
   })
 })
+

@@ -41,3 +41,4 @@ export interface HapticSample {
   roughnessSignal: number
   edgeSignal: number
 }
+
